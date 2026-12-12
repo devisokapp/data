@@ -11,6 +11,14 @@ The release [`current`](../../releases/tag/current) holds one file per French de
 - **Changes made:** only active establishments are kept; those whose owner asked for their data not to be passed on are left out; names are written in capitals without accents.
 - **Purpose:** filling in a business client on a quote. Not for canvassing.
 
+## How it is refreshed
+
+INSEE publishes a new Sirene stock on the 1st of each month. The workflow
+[`refresh-register.yml`](.github/workflows/refresh-register.yml) runs on the 3rd, finds
+the newest files on data.gouv.fr, rebuilds the departments with
+[`tool/build_companies.sh`](tool/build_companies.sh) and replaces the files of the
+`current` release. It can also be started by hand.
+
 ## Your data
 
 To stop your details being passed on, ask INSEE to change your [diffusion status](https://www.insee.fr/fr/information/7456564). It applies here at the next update of these files.

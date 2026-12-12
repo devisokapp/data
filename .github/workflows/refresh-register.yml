@@ -1,0 +1,35 @@
+name: Refresh the company register
+
+# INSEE publishes a new Sirene stock on the 1st of each month. This rebuilds the
+# per-department files from it and replaces the ones in the "current" release,
+# which the DevisOK app downloads.
+on:
+  schedule:
+    - cron: "0 6 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install duckdb
+        run: |
+          curl -fsSL -o duckdb.zip https://github.com/duckdb/duckdb/releases/download/v1.5.5/duckdb_cli-linux-amd64.zip
+          unzip -q duckdb.zip
+          sudo mv duckdb /usr/local/bin/
+          duckdb --version
+      - name: Build the files
+        run: tool/build_companies.sh
+      - name: Publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view current >/dev/null 2>&1 ||
+            gh release create current --title "Company register" \
+              --notes "One file per French department. Source: INSEE Sirene, Licence Ouverte 2.0."
+          gh release upload current build/companies/*.bin --clobber
